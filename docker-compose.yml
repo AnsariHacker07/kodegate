@@ -1,0 +1,19 @@
+services:
+  kodegate:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      MASTER_KEY: ${MASTER_KEY:?set MASTER_KEY in .env}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env for the first boot}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-baileys}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - kodegate-data:/app/data
+volumes:
+  kodegate-data:

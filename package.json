@@ -1,0 +1,39 @@
+{
+  "name": "kodegate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KodeGate - a hardened, self-hosted WhatsApp OTP gateway with a zero-dependency core",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/*.test.js",
+    "audit:verify": "node scripts/verify-audit.js",
+    "admin:create": "node scripts/create-admin.js",
+    "backup": "node scripts/backup.js"
+  },
+  "keywords": [
+    "otp",
+    "whatsapp",
+    "gateway",
+    "verification",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.3.1",
+    "qrcode-generator": "2.0.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnsariHacker07/kodegate.git"
+  },
+  "homepage": "https://github.com/AnsariHacker07/kodegate#readme",
+  "bugs": {
+    "url": "https://github.com/AnsariHacker07/kodegate/issues"
+  }
+}

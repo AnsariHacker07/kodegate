@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  title: KodeGate API
+  version: 1.0.0
+  description: |
+    Self-hosted WhatsApp OTP gateway. Authenticate with `Authorization: Bearer` plus your
+    API key, or `x-api-key`. Keys are scoped per app: `otp:send`, `otp:verify`, `usage:read`.
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/otp/send:
+    post:
+      summary: Send an OTP
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, examples: ["+919876543210"] }
+      responses:
+        "200":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  challengeId: { type: string }
+                  channel: { type: string }
+                  expiresIn: { type: integer }
+                  attemptsAllowed: { type: integer }
+                  messageId: { type: string }
+        "400": { description: Invalid phone }
+        "401": { description: Missing or invalid key }
+        "403": { description: Wrong app, missing scope or blocked IP }
+        "429": { description: Cooldown, quota or rate limit }
+  /api/v1/otp/verify:
+    post:
+      summary: Verify an OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, otp]
+              properties:
+                challengeId: { type: string }
+                otp: { type: string }
+      responses:
+        "200":
+          description: Verified, returns a signed receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  verified: { type: boolean }
+                  receipt: { type: string }
+                  receiptExpiresAt: { type: string, format: date-time }
+        "400": { description: Wrong code }
+        "404": { description: Unknown or already-used challenge }
+        "410": { description: Expired }
+        "429": { description: Attempt cap or rate limit }
+  /api/v1/otp/receipts/verify:
+    post:
+      summary: Check a receipt issued by /otp/verify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receipt]
+              properties:
+                receipt: { type: string }
+      responses:
+        "200": { description: Receipt valid }
+        "400": { description: Receipt invalid or expired }
+  /api/v1/apps/{slug}/send-otp:
+    post:
+      summary: Send an OTP scoped to one app slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string }
+      responses:
+        "200": { description: Sent }
+        "403": { description: Key belongs to another app }
+  /api/v1/apps/{slug}/verify-otp:
+    post:
+      summary: Verify an OTP scoped to one app slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, otp]
+              properties:
+                challengeId: { type: string }
+                otp: { type: string }
+      responses:
+        "200": { description: Verified }
+  /api/v1/usage:
+    get:
+      summary: Usage counters and a 14-day series
+      responses:
+        "200": { description: Usage }
+  /health:
+    get:
+      summary: Liveness and provider status
+      security: []
+      responses:
+        "200": { description: Healthy }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
